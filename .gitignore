@@ -1,0 +1,15 @@
+# 결과: 스킴 파일, 확인 표, 로그 (수십 GB). 올리지 않는다
+output/
+
+# 손으로 돌리다 다른 곳에 생긴 결과
+*.root
+*.log
+
+# ROOT 컴파일 산출물, python 캐시
+*_C.so
+*_C.d
+*_C_ACLiC_dict_rdict.pcm
+*.pcm
+__pycache__/
+*.pyc
+.build/
