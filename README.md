@@ -8,20 +8,19 @@ Run3 (pp 2024, PbPb 2023) 와 Run2 (pp 2017, PbPb 2018) 를 같은 코드로 돌
 ## 저장소에 없는 것
 
 - 입력 OniaTree. 서버의 `/data/Oniatree/` 아래에 있고, 경로 목록은 `config/paths.conf` 입니다.
-- 결과 폴더 `output/`. 스킴 파일이 커서 올리지 않습니다.
 - ROOT 와 python3 가 있어야 합니다 (다른 python 패키지는 쓰지 않습니다). ROOT 6.34 와 6.42, python 3.8 ~ 3.14 에서 돌려 보았습니다.
   ROOT 가 켜져 있으면 그것을 쓰고, 아니면 `config/root_env.sh` 가 찾아서 켭니다.
 
 ## 방법 1. `run_skim.py` 로 돌리기 (보통 이쪽)
 
 ```bash
-cd skimed_final                                                                    # 서버: /data/users/hanseul/charmonium_2611/skimed_final
-python3 run_skim.py --dry-run                                                      # 무엇을 할지만 본다 (실행하지 않음)
+cd skimed_final  
+python3 run_skim.py --dry-run   
 python3 run_skim.py SAMPLES=Run3_PbPb2023_Data OUT_NAME=test1 TEST_EVENTS=300000   # 앞 30 만 사건만 (약 1 분)
 python3 run_skim.py                                                                # run_skim.py 맨 위의 값 그대로
 ```
 
-결과는 `output/<OUT_NAME>/` 에 생깁니다.
+결과는 'run_skim.py' 안의 `<OUT_DIR>/<OUT_NAME>/` 에 생깁니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -52,13 +51,12 @@ python3 run_skim.py SAMPLES=Run3_PbPb2023_Data OUT_NAME=v1 CHECK=False          
 
 ## 방법 2. 매크로를 직접 돌리기
 
-`run_skim.py` 없이 매크로만 돌려도 같은 스킴이 나옵니다. 조건 파일을 따로 만들거나 넘길 필요가 없습니다.
 표본, 출력 폴더, 사건 범위, 스킴 조건은 `macros/SkimRun3.C` (Run2 는 `SkimRun2.C`) 맨 위 "수정하는 곳" 에 적혀 있습니다.
 
 ```bash
 cd skimed_final
 eval "$(bash config/root_env.sh)"        # ROOT 켜기 (이미 켜져 있으면 그대로 둔다)
-cd macros                                # 매크로는 macros 폴더에서 돌린다
+cd macros
 
 # 1) 스킴.  필요한 것만 인자로 준다: 표본 이름, 출력 파일 (비우면 자동 이름), 첫 사건, 끝 사건
 root -l -b -q 'SkimRun3.C("Run3_PbPb2023_Data", "", 0, 30000)'           # 앞 3 만 사건만 (빠른 시험)
@@ -72,13 +70,12 @@ cd .. && python3 run_skim.py SAMPLES=Run3_PbPb2023_Data OUT_DIR=output OUT_NAME=
 
 - 인자 없이 `root -l -b -q 'SkimRun3.C'` 로 돌리면 맨 위의 값 그대로 돕니다 (표본 전체).
 - 표본의 입력 파일이 여럿이어도 (`config/paths.conf` 의 그 이름) 모두 순서대로 이어 읽어 스킴 파일 하나를 만듭니다. 따로 합치지 않습니다.
-- 출력은 맨 위의 `OUT_DIR` (기본 `output/manual`) 에, 조건을 담은 이름으로 생깁니다. 낱말의 뜻은 설명서 9 절에 있습니다.
 
   `OniaSkim_Run3_PbPb2023_Data_isMC0_m2p5_4p4_pt0_50_y0_2p4_cent0_180_trkMu_muPt3p5_1p5_OS_slim_Effw0_Accw0_evt0_30000_261225.root`
 
 - 이름을 직접 정하려면 맨 위의 `OUTPUT_FILE` 줄의 주석을 풀거나, 둘째 인자에 적습니다.
 - 매크로 이름 뒤에 `+` 를 붙이면 (`SkimRun3.C+(...)`) 컴파일해서 돕니다. 결과와 속도는 같고, `macros/` 에 `SkimRun3_C.so` 같은 파일이 남습니다.
-- `run_skim.py` 로 돌릴 때는 `run_skim.py` 의 조건이, 매크로를 직접 돌릴 때는 매크로 맨 위의 조건이 쓰입니다. 지금 두 곳의 값은 같습니다.
+- `run_skim.py` 로 돌릴 때는 `run_skim.py` 의 조건이, 매크로를 직접 돌릴 때는 매크로 맨 위의 조건이 쓰입니다.
 - 한 줄로 도는 것이라 큰 표본은 오래 걸립니다 (PbPb 2023 데이터 전체 약 40 분). 큰 표본은 `run_skim.py` 가 나눠서 동시에 돌립니다.
 
 | 매크로 | 하는 일 |
